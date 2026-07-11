@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Multi-Account Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <i class="fab fa-whatsapp"></i>
+            <h2>WA Manager</h2>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="#" class="menu-item active" data-page="dashboard">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="menu-item" data-page="accounts">
+                <i class="fas fa-users"></i>
+                <span>Accounts</span>
+            </a>
+            <a href="#" class="menu-item" data-page="messages">
+                <i class="fas fa-comments"></i>
+                <span>Messages</span>
+            </a>
+            <a href="#" class="menu-item" data-page="send">
+                <i class="fas fa-paper-plane"></i>
+                <span>Send Message</span>
+            </a>
+            <a href="#" class="menu-item" data-page="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-footer">
+            <p>v2.0 | Groq AI</p>
+        </div>
+    </aside>
+
+    <!-- Mobile Toggle -->
+    <button class="menu-toggle" id="menuToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        
+        <!-- Dashboard Page -->
+        <section class="page active" id="dashboard">
+            <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalAccounts">0</h3>
+                        <p>Total Accounts</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-plug"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="connectedAccounts">0</h3>
+                        <p>Connected</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalMessages">0</h3>
+                        <p>Total Messages</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="aiEnabled">0</h3>
+                        <p>AI Active</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-server"></i> Server Status</h2>
+                <div class="server-status">
+                    <span class="status-dot" id="serverStatusDot"></span>
+                    <span id="serverStatusText">Checking...</span>
+                    <span class="status-time" id="serverTime"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Accounts Page -->
+        <section class="page" id="accounts">
+            <div class="page-header">
+                <h1><i class="fas fa-users"></i> Accounts</h1>
+                <button class="btn btn-primary" onclick="openPairModal()">
+                    <i class="fas fa-plus"></i> Add Account
+                </button>
+            </div>
+            
+            <div class="accounts-grid" id="accountsGrid">
+                <div class="loading">Loading accounts...</div>
+            </div>
+        </section>
+
+        <!-- Messages Page -->
+        <section class="page" id="messages">
+            <h1><i class="fas fa-comments"></i> Message History</h1>
+            
+            <div class="card">
+                <div class="form-group">
+                    <label>Select Account</label>
+                    <select id="msgAccountSelect" class="form-control" onchange="loadMessages()">
+                        <option value="">-- Select Account --</option>
+                    </select>
+                </div>
+                
+                <div class="messages-container" id="messagesContainer">
+                    <div class="loading">Select an account to view messages</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Send Message Page -->
+        <section class="page" id="send">
+            <h1><i class="fas fa-paper-plane"></i> Send Message</h1>
+            
+            <div class="card">
+                <div class="form-group">
+                    <label>From Account</label>
+                    <select id="sendFromAccount" class="form-control"></select>
+                </div>
+                
+                <div class="form-group">
+                    <label>To (Phone Number)</label>
+                    <input type="text" id="sendTo" class="form-control" placeholder="8801XXXXXXXXX">
+                </div>
+                
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea id="sendText" class="form-control" rows="4" placeholder="Type your message..."></textarea>
+                    <small id="charCount">0 characters</small>
+                </div>
+                
+                <button class="btn btn-primary" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i> Send
+                </button>
+                <div id="sendResult"></div>
+            </div>
+            
+            <!-- Bulk Send -->
+            <div class="card mt-20">
+                <h2><i class="fas fa-layer-group"></i> Bulk Send (Multiple Accounts)</h2>
+                
+                <div class="form-group">
+                    <label>From Accounts</label>
+                    <div id="bulkAccounts" class="checkbox-grid"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label>To (Phone Number)</label>
+                    <input type="text" id="bulkTo" class="form-control" placeholder="8801XXXXXXXXX">
+                </div>
+                
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea id="bulkText" class="form-control" rows="3" placeholder="Type your message..."></textarea>
+                </div>
+                
+                <button class="btn btn-warning" onclick="bulkSend()">
+                    <i class="fas fa-rocket"></i> Send to All
+                </button>
+                <div id="bulkResult"></div>
+            </div>
+        </section>
+
+        <!-- Settings Page -->
+        <section class="page" id="settings">
+            <h1><i class="fas fa-cog"></i> Settings</h1>
+            
+            <div class="card">
+                <h2><i class="fas fa-robot"></i> AI Settings Per Account</h2>
+                <div id="aiSettingsList">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+            
+            <div class="card mt-20">
+                <h2><i class="fas fa-database"></i> API Configuration</h2>
+                <div class="form-group">
+                    <label>API Base URL</label>
+                    <input type="text" id="apiBaseUrl" class="form-control" 
+                           value="https://ws-income-ckk2.onrender.com"
+                           onchange="saveApiUrl()">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Account Modal -->
+    <div class="modal" id="pairModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus-circle"></i> Add New Account</h2>
+                <button class="close-btn" onclick="closePairModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Phone Number (with country code)</label>
+                    <input type="text" id="pairPhone" class="form-control" 
+                           placeholder="8801XXXXXXXXX">
+                    <small>Example: 8801712345678</small>
+                </div>
+                
+                <button class="btn btn-primary" id="pairBtn" onclick="getPairCode()">
+                    <i class="fas fa-key"></i> Get Pair Code
+                </button>
+                
+                <div id="pairResult" class="mt-20"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
